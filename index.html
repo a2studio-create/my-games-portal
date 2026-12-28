@@ -1,147 +1,162 @@
-# my-games-portal
+# my-game-portal 
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PlayZone - 10 Offline Games</title>
+  <title>PlayZone - Free Offline Games</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+
     body {
-      background: linear-gradient(135deg, #00b4db, #0083b0);
+      background: linear-gradient(135deg, #29b6f6, #0288d1);
       min-height: 100vh;
       color: #fff;
     }
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: rgba(0, 0, 0, 0.25);
-      backdrop-filter: blur(8px);
-      padding: 12px 16px;
+
+    /* Navbar */
+    .navbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
+      padding: 16px 20px;
+      background: rgba(0, 0, 0, 0.18);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
     }
-    .logo { font-size: 1.4rem; font-weight: 800; }
-    #search {
-      flex: 1;
-      min-width: 140px;
-      max-width: 260px;
-      padding: 8px 14px;
-      border-radius: 20px;
+
+    .logo { font-size: 1.5rem; font-weight: 800; letter-spacing: 0.5px; }
+
+    #searchInput {
+      padding: 10px 16px;
+      border-radius: 25px;
       border: none;
       outline: none;
-      font-size: 0.9rem;
+      flex: 1;
+      min-width: 180px;
+      max-width: 300px;
+      font-size: 0.95rem;
     }
-    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-    .tab {
-      padding: 6px 12px;
-      border-radius: 18px;
+
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .filter-btn {
+      padding: 8px 14px;
+      border-radius: 20px;
       border: none;
       background: rgba(255, 255, 255, 0.22);
       color: #fff;
       font-weight: 600;
-      font-size: 0.8rem;
+      font-size: 0.85rem;
       cursor: pointer;
     }
-    .tab.active { background: #fff; color: #006c91; }
-    main { max-width: 1080px; margin: 20px auto; padding: 0 14px 40px; }
-    .grid {
+
+    .filter-btn.active, .filter-btn:hover { background: #fff; color: #0277bd; }
+
+    /* Game Grid */
+    .container { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+
+    .game-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 16px;
     }
-    .card {
+
+    .game-card {
+      position: relative;
       background: #fff;
-      color: #0f172a;
       border-radius: 18px;
+      cursor: pointer;
       aspect-ratio: 1 / 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      color: #222;
       padding: 10px;
-      cursor: pointer;
-      position: relative;
-      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
-      transition: transform 0.15s;
     }
-    .card:active { transform: scale(0.96); }
-    .icon { font-size: 2.9rem; margin-bottom: 6px; }
-    .title { font-size: 0.9rem; font-weight: 700; text-align: center; }
-    .fav {
+
+    .game-card:hover { transform: scale(1.05); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3); }
+    .game-icon { font-size: 3.2rem; margin-bottom: 8px; }
+    .game-title { font-weight: 700; font-size: 0.95rem; text-align: center; }
+
+    .fav-btn {
       position: absolute;
       top: 8px;
       right: 8px;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: none;
       background: #f1f5f9;
-      font-size: 0.85rem;
+      border: none;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
       cursor: pointer;
+      font-size: 0.9rem;
     }
 
-    /* Modal Player */
-    .modal {
+    /* Player Modal */
+    .player-modal {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.88);
-      display: none;
+      background: rgba(0, 0, 0, 0.85);
+      display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 99;
-      padding: 10px;
+      z-index: 999;
+      padding: 12px;
     }
-    .modal.open { display: flex; }
-    .player {
+    .player-modal.hidden { display: none; }
+
+    .player-box {
       width: 100%;
-      max-width: 480px;
-      max-height: 94vh;
-      background: #0f172a;
-      border-radius: 16px;
+      max-width: 520px;
+      max-height: 92vh;
+      background: #111827;
+      border-radius: 18px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
     }
-    .topbar {
-      background: #1e293b;
-      padding: 10px 14px;
+
+    .player-bar {
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: #1f2937;
       font-weight: 700;
     }
-    .topbar button {
-      margin-left: 6px;
-      padding: 6px 11px;
+
+    .player-actions button {
+      margin-left: 8px;
+      padding: 6px 12px;
       border: none;
       border-radius: 8px;
-      background: #334155;
-      color: #fff;
-      font-weight: 600;
       cursor: pointer;
+      font-weight: 600;
+      background: #374151;
+      color: #fff;
     }
-    .topbar .close { background: #ef4444; }
-    #stage {
-      padding: 14px;
-      min-height: 380px;
+    .player-actions button#closeBtn { background: #ef4444; }
+
+    #gameArea {
+      flex: 1;
       overflow-y: auto;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      min-height: 380px;
     }
-    .info { font-size: 0.95rem; font-weight: 700; margin-bottom: 10px; text-align: center; color: #e2e8f0; }
+
+    /* Built-in Game Styles */
     .btn {
       padding: 10px 18px;
       border: none;
@@ -149,376 +164,371 @@
       background: #0ea5e9;
       color: #fff;
       font-weight: 700;
-      font-size: 0.9rem;
       cursor: pointer;
-      margin-top: 8px;
-    }
-    canvas {
-      background: #020617;
-      border: 3px solid #38bdf8;
-      border-radius: 10px;
-      max-width: 100%;
-      touch-action: none;
-    }
-    .dpad {
-      display: grid;
-      grid-template-columns: repeat(3, 56px);
-      gap: 6px;
+      font-size: 0.95rem;
       margin-top: 10px;
     }
+    .btn:active { transform: scale(0.96); }
+
+    /* Snake */
+    #snakeCanvas { background: #0f172a; border: 3px solid #38bdf8; border-radius: 10px; max-width: 100%; }
+    .dpad { display: grid; grid-template-columns: repeat(3, 56px); gap: 6px; margin-top: 12px; }
     .dpad button {
-      height: 46px;
-      border: none;
-      border-radius: 10px;
-      background: #334155;
-      color: #fff;
-      font-size: 1.1rem;
-      font-weight: 700;
-      cursor: pointer;
+      height: 48px; border-radius: 10px; border: none; background: #334155;
+      color: #fff; font-size: 1.2rem; font-weight: bold; cursor: pointer;
     }
-    .mem-grid { display: grid; grid-template-columns: repeat(4, 66px); gap: 8px; }
+    .dpad button:active { background: #0ea5e9; }
+
+    /* Memory Match */
+    .mem-grid { display: grid; grid-template-columns: repeat(4, 68px); gap: 10px; margin-top: 12px; }
     .mem-card {
-      width: 66px; height: 66px; border-radius: 10px; background: #334155;
+      width: 68px; height: 68px; border-radius: 12px; background: #334155;
       display: flex; align-items: center; justify-content: center;
-      font-size: 1.8rem; cursor: pointer; user-select: none;
+      font-size: 1.9rem; cursor: pointer; user-select: none;
     }
-    .mem-card.open { background: #e0f2fe; }
-    .g2048 { display: grid; grid-template-columns: repeat(4, 64px); gap: 7px; background: #1e293b; padding: 8px; border-radius: 10px; }
-    .cell2 {
-      width: 64px; height: 64px; border-radius: 8px;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 1.2rem; background: #334155;
-    }
-    .ttt { display: grid; grid-template-columns: repeat(3, 82px); gap: 8px; }
+    .mem-card.flipped { background: #e0f2fe; }
+
+    /* Tic-Tac-Toe */
+    .ttt-grid { display: grid; grid-template-columns: repeat(3, 84px); gap: 8px; margin-top: 12px; }
     .ttt-cell {
-      width: 82px; height: 82px; border-radius: 12px; background: #1e293b;
+      width: 84px; height: 84px; border-radius: 12px; background: #1e293b;
       display: flex; align-items: center; justify-content: center;
       font-size: 2.2rem; font-weight: 800; cursor: pointer;
     }
-    .react-box {
-      width: 100%; max-width: 300px; height: 200px; border-radius: 16px;
+
+    /* Reaction Test */
+    #reactBox {
+      width: 100%; max-width: 340px; height: 220px; border-radius: 16px;
       background: #3b82f6; display: flex; align-items: center; justify-content: center;
-      font-size: 1.2rem; font-weight: 700; text-align: center; padding: 16px; cursor: pointer;
+      text-align: center; padding: 20px; font-size: 1.2rem; font-weight: 700; cursor: pointer;
+      user-select: none;
     }
-    .stroop-word {
-      font-size: 2.4rem; font-weight: 900; padding: 16px 26px;
-      background: #f8fafc; border-radius: 12px; margin: 10px 0;
-    }
-    .bubbles { display: grid; grid-template-columns: repeat(6, 46px); gap: 8px; }
-    .bub {
-      width: 46px; height: 46px; border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #e0f2fe, #38bdf8 65%, #0284c7);
-      cursor: pointer;
-    }
-    .bub.pop { background: #1e293b; transform: scale(0.92); }
+
+    .status-text { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; text-align: center; }
   </style>
 </head>
 <body>
-  <header>
+  <header class="navbar">
     <div class="logo">🎮 PlayZone</div>
-    <input id="search" type="text" placeholder="Search games..." />
-    <div class="tabs">
-      <button class="tab active" data-cat="all">All</button>
-      <button class="tab" data-cat="arcade">Arcade</button>
-      <button class="tab" data-cat="puzzle">Puzzle</button>
-      <button class="tab" data-cat="relax">Relax</button>
-      <button class="tab" data-cat="fav">❤️ Favs</button>
+    <input type="text" id="searchInput" placeholder="Search games..." />
+    <div class="filters">
+      <button class="filter-btn active" data-cat="all">All</button>
+      <button class="filter-btn" data-cat="arcade">Arcade</button>
+      <button class="filter-btn" data-cat="puzzle">Puzzle</button>
+      <button class="filter-btn" data-cat="fav">❤️ Favorites</button>
     </div>
   </header>
 
-  <main>
-    <div id="grid" class="grid"></div>
+  <main class="container">
+    <div id="gameGrid" class="game-grid"></div>
   </main>
 
-  <div id="modal" class="modal">
-    <div class="player">
-      <div class="topbar">
-        <span id="pTitle">Game</span>
-        <div>
+  <!-- Theater Mode Game Player -->
+  <div id="playerModal" class="player-modal hidden">
+    <div class="player-box">
+      <div class="player-bar">
+        <span id="playerTitle">Game Title</span>
+        <div class="player-actions">
           <button id="restartBtn">↻ Restart</button>
-          <button id="closeBtn" class="close">✖</button>
+          <button id="closeBtn">✖ Close</button>
         </div>
       </div>
-      <div id="stage"></div>
+      <div id="gameArea"></div>
     </div>
   </div>
 
   <script>
-    const GAMES = [
-      { id: "snake", title: "Snake", cat: "arcade", icon: "🐍" },
-      { id: "brick", title: "Brick Breaker", cat: "arcade", icon: "🧱" },
-      { id: "stack", title: "Stack Tower", cat: "arcade", icon: "🏗️" },
-      { id: "flappy", title: "Flappy Cube", cat: "arcade", icon: "🟨" },
+    const games = [
+      { id: "snake", title: "Neon Snake", cat: "arcade", icon: "🐍" },
       { id: "memory", title: "Memory Match", cat: "puzzle", icon: "🃏" },
-      { id: "g2048", title: "2048 Mini", cat: "puzzle", icon: "🔢" },
       { id: "ttt", title: "Tic-Tac-Toe", cat: "puzzle", icon: "❌" },
-      { id: "reaction", title: "Reaction Test", cat: "arcade", icon: "⚡" },
-      { id: "stroop", title: "Color Match", cat: "puzzle", icon: "🎨" },
-      { id: "bubble", title: "Bubble Wrap", cat: "relax", icon: "🫧" }
+      { id: "reaction", title: "Reaction Test", cat: "arcade", icon: "⚡" }
     ];
 
-    let favs = [];
-    try { favs = JSON.parse(localStorage.getItem("pz_favs") || "[]"); } catch (e) {}
+    let favorites = JSON.parse(localStorage.getItem("pz_favs") || "[]");
+    let currentCat = "all";
+    let activeGameId = null;
+    let snakeTimer = null;
+    let reactTimeout = null;
 
-    let cat = "all";
-    let activeId = null;
-    let rafId = null;
-    let timers = [];
-
-    const stage = document.getElementById("stage");
-    const modal = document.getElementById("modal");
-    const grid = document.getElementById("grid");
-    const search = document.getElementById("search");
-
-    function stopAll() {
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = null;
-      timers.forEach(id => { clearInterval(id); clearTimeout(id); });
-      timers = [];
-      window.onkeydown = null;
-    }
+    const grid = document.getElementById("gameGrid");
+    const searchInput = document.getElementById("searchInput");
+    const gameArea = document.getElementById("gameArea");
 
     function renderGrid() {
-      const q = search.value.trim().toLowerCase();
+      const q = searchInput.value.toLowerCase();
       grid.innerHTML = "";
-      GAMES.filter(g => {
-        const okQ = g.title.toLowerCase().includes(q);
-        const okC = cat === "all" || (cat === "fav" ? favs.includes(g.id) : g.cat === cat);
-        return okQ && okC;
-      }).forEach(g => {
-        const isFav = favs.includes(g.id);
+      games
+        .filter(g => {
+          const matchQ = g.title.toLowerCase().includes(q);
+          const matchC = currentCat === "all" || (currentCat === "fav" ? favorites.includes(g.id) : g.cat === currentCat);
+          return matchQ && matchC;
+        })
+        .forEach(g => {
+          const isFav = favorites.includes(g.id);
+          const card = document.createElement("div");
+          card.className = "game-card";
+          card.innerHTML = `
+            <button class="fav-btn" title="Favorite">${isFav ? "❤️" : "🤍"}</button>
+            <div class="game-icon">${g.icon}</div>
+            <div class="game-title">${g.title}</div>
+          `;
+          card.querySelector(".fav-btn").addEventListener("click", (e) => {
+            e.stopPropagation();
+            favorites = isFav ? favorites.filter(id => id !== g.id) : [...favorites, g.id];
+            localStorage.setItem("pz_favs", JSON.stringify(favorites));
+            renderGrid();
+          });
+          card.addEventListener("click", () => openGame(g));
+          grid.appendChild(card);
+        });
+    }
+
+    function cleanup() {
+      if (snakeTimer) clearInterval(snakeTimer);
+      if (reactTimeout) clearTimeout(reactTimeout);
+      snakeTimer = null;
+      reactTimeout = null;
+    }
+
+    function openGame(game) {
+      cleanup();
+      activeGameId = game.id;
+      document.getElementById("playerTitle").textContent = `${game.icon} ${game.title}`;
+      document.getElementById("playerModal").classList.remove("hidden");
+      if (game.id === "snake") startSnake();
+      if (game.id === "memory") startMemory();
+      if (game.id === "ttt") startTTT();
+      if (game.id === "reaction") startReaction();
+    }
+
+    document.getElementById("closeBtn").addEventListener("click", () => {
+      cleanup();
+      activeGameId = null;
+      document.getElementById("playerModal").classList.add("hidden");
+    });
+
+    document.getElementById("restartBtn").addEventListener("click", () => {
+      const g = games.find(x => x.id === activeGameId);
+      if (g) openGame(g);
+    });
+
+    searchInput.addEventListener("input", renderGrid);
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentCat = btn.dataset.cat;
+        renderGrid();
+      });
+    });
+
+    /* --- GAME 1: NEON SNAKE --- */
+    function startSnake() {
+      gameArea.innerHTML = `
+        <div class="status-text">Score: <span id="sScore">0</span> | Best: <span id="sBest">0</span></div>
+        <canvas id="snakeCanvas" width="280" height="280"></canvas>
+        <div class="dpad">
+          <div></div><button id="upBtn">▲</button><div></div>
+          <button id="leftBtn">◀</button><button id="downBtn">▼</button><button id="rightBtn">▶</button>
+        </div>
+      `;
+      const canvas = document.getElementById("snakeCanvas");
+      const ctx = canvas.getContext("2d");
+      const box = 20, count = 14;
+      let snake = [{ x: 7, y: 7 }];
+      let dir = { x: 1, y: 0 }, nextDir = { x: 1, y: 0 };
+      let food = spawnFood();
+      let score = 0;
+      let best = Number(localStorage.getItem("pz_snake_best") || 0);
+      document.getElementById("sBest").textContent = best;
+
+      function spawnFood() {
+        return { x: Math.floor(Math.random() * count), y: Math.floor(Math.random() * count) };
+      }
+
+      const setDir = (x, y) => {
+        if (x === -dir.x && y === -dir.y) return;
+        nextDir = { x, y };
+      };
+
+      document.getElementById("upBtn").onclick = () => setDir(0, -1);
+      document.getElementById("downBtn").onclick = () => setDir(0, 1);
+      document.getElementById("leftBtn").onclick = () => setDir(-1, 0);
+      document.getElementById("rightBtn").onclick = () => setDir(1, 0);
+
+      window.onkeydown = (e) => {
+        if (activeGameId !== "snake") return;
+        if (e.key === "ArrowUp") setDir(0, -1);
+        if (e.key === "ArrowDown") setDir(0, 1);
+        if (e.key === "ArrowLeft") setDir(-1, 0);
+        if (e.key === "ArrowRight") setDir(1, 0);
+      };
+
+      snakeTimer = setInterval(() => {
+        dir = nextDir;
+        const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+        if (head.x < 0 || head.y < 0 || head.x >= count || head.y >= count || snake.some(s => s.x === head.x && s.y === head.y)) {
+          clearInterval(snakeTimer);
+          ctx.fillStyle = "rgba(0,0,0,0.65)";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "#fff";
+          ctx.font = "bold 22px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("Game Over!", 140, 130);
+          ctx.font = "15px sans-serif";
+          ctx.fillText("Tap Restart to play again", 140, 160);
+          return;
+        }
+        snake.unshift(head);
+        if (head.x === food.x && head.y === food.y) {
+          score++;
+          document.getElementById("sScore").textContent = score;
+          if (score > best) {
+            best = score;
+            localStorage.setItem("pz_snake_best", best);
+            document.getElementById("sBest").textContent = best;
+          }
+          food = spawnFood();
+        } else {
+          snake.pop();
+        }
+
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#f43f5e";
+        ctx.fillRect(food.x * box + 2, food.y * box + 2, box - 4, box - 4);
+        snake.forEach((s, i) => {
+          ctx.fillStyle = i === 0 ? "#38bdf8" : "#0ea5e9";
+          ctx.fillRect(s.x * box + 1, s.y * box + 1, box - 2, box - 2);
+        });
+      }, 150);
+    }
+
+    /* --- GAME 2: MEMORY MATCH --- */
+    function startMemory() {
+      const icons = ["🚀", "🎮", "🍕", "⚡", "🎯", "🔥", "💎", "🎵"];
+      const deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
+      let flipped = [], matched = 0, moves = 0, locked = false;
+
+      gameArea.innerHTML = `
+        <div class="status-text">Moves: <span id="mMoves">0</span> | Pairs: <span id="mPairs">0</span>/8</div>
+        <div class="mem-grid" id="memGrid"></div>
+      `;
+      const memGrid = document.getElementById("memGrid");
+
+      deck.forEach(emoji => {
         const card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML =
-          '<button class="fav">' + (isFav ? "❤️" : "🤍") + "</button>" +
-          '<div class="icon">' + g.icon + "</div>" +
-          '<div class="title">' + g.title + "</div>";
-        card.querySelector(".fav").onclick = function (e) {
-          e.stopPropagation();
-          favs = isFav ? favs.filter(id => id !== g.id) : favs.concat(g.id);
-          try { localStorage.setItem("pz_favs", JSON.stringify(favs)); } catch (err) {}
-          renderGrid();
+        card.className = "mem-card";
+        card.textContent = "❓";
+        card.onclick = () => {
+          if (locked || card.classList.contains("flipped")) return;
+          card.classList.add("flipped");
+          card.textContent = emoji;
+          flipped.push({ card, emoji });
+          if (flipped.length === 2) {
+            moves++;
+            document.getElementById("mMoves").textContent = moves;
+            if (flipped[0].emoji === flipped[1].emoji) {
+              matched++;
+              document.getElementById("mPairs").textContent = matched;
+              flipped = [];
+              if (matched === 8) {
+                setTimeout(() => alert(`You won in ${moves} moves!`), 150);
+              }
+            } else {
+              locked = true;
+              setTimeout(() => {
+                flipped.forEach(f => {
+                  f.card.classList.remove("flipped");
+                  f.card.textContent = "❓";
+                });
+                flipped = [];
+                locked = false;
+              }, 600);
+            }
+          }
         };
-        card.onclick = function () { openGame(g); };
-        grid.appendChild(card);
+        memGrid.appendChild(card);
       });
     }
 
-    function openGame(g) {
-      stopAll();
-      activeId = g.id;
-      document.getElementById("pTitle").textContent = g.icon + " " + g.title;
-      modal.classList.add("open");
-      if (g.id === "snake") playSnake();
-      if (g.id === "brick") playBrick();
-      if (g.id === "stack") playStack();
-      if (g.id === "flappy") playFlappy();
-      if (g.id === "memory") playMemory();
-      if (g.id === "g2048") play2048();
-      if (g.id === "ttt") playTTT();
-      if (g.id === "reaction") playReaction();
-      if (g.id === "stroop") playStroop();
-      if (g.id === "bubble") playBubble();
-    }
+    /* --- GAME 3: TIC-TAC-TOE --- */
+    function startTTT() {
+      let board = Array(9).fill(""), turn = "X", over = false;
+      const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 
-    document.getElementById("closeBtn").onclick = function () {
-      stopAll();
-      activeId = null;
-      modal.classList.remove("open");
-    };
-    document.getElementById("restartBtn").onclick = function () {
-      const g = GAMES.find(x => x.id === activeId);
-      if (g) openGame(g);
-    };
-    search.oninput = renderGrid;
-    document.querySelectorAll(".tab").forEach(btn => {
-      btn.onclick = function () {
-        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        cat = btn.dataset.cat;
-        renderGrid();
-      };
-    });
+      gameArea.innerHTML = `
+        <div class="status-text" id="tttStatus">Turn: X</div>
+        <div class="ttt-grid" id="tttGrid"></div>
+      `;
+      const tttGrid = document.getElementById("tttGrid");
+      const status = document.getElementById("tttStatus");
 
-    /* 1. SNAKE */
-    function playSnake() {
-      stage.innerHTML =
-        '<div class="info">Score: <span id="sSc">0</span></div>' +
-        '<canvas id="sCv" width="280" height="280"></canvas>' +
-        '<div class="dpad"><div></div><button id="su">▲</button><div></div>' +
-        '<button id="sl">◀</button><button id="sd">▼</button><button id="sr">▶</button></div>';
-      const ctx = document.getElementById("sCv").getContext("2d");
-      const size = 20, cells = 14;
-      let snake = [{ x: 7, y: 7 }], dir = { x: 1, y: 0 }, next = { x: 1, y: 0 }, score = 0;
-      let food = { x: 3, y: 3 };
-      const setD = (x, y) => { if (!(x === -dir.x && y === -dir.y)) next = { x, y }; };
-      document.getElementById("su").onclick = () => setD(0, -1);
-      document.getElementById("sd").onclick = () => setD(0, 1);
-      document.getElementById("sl").onclick = () => setD(-1, 0);
-      document.getElementById("sr").onclick = () => setD(1, 0);
-      window.onkeydown = e => {
-        if (e.key === "ArrowUp") setD(0, -1);
-        if (e.key === "ArrowDown") setD(0, 1);
-        if (e.key === "ArrowLeft") setD(-1, 0);
-        if (e.key === "ArrowRight") setD(1, 0);
-      };
-      const t = setInterval(() => {
-        dir = next;
-        const h = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
-        if (h.x < 0 || h.y < 0 || h.x >= cells || h.y >= cells || snake.some(s => s.x === h.x && s.y === h.y)) {
-          clearInterval(t);
-          ctx.fillStyle = "rgba(0,0,0,0.7)"; ctx.fillRect(0, 0, 280, 280);
-          ctx.fillStyle = "#fff"; ctx.font = "bold 22px sans-serif"; ctx.textAlign = "center";
-          ctx.fillText("Game Over!", 140, 140);
-          return;
-        }
-        snake.unshift(h);
-        if (h.x === food.x && h.y === food.y) {
-          score++;
-          document.getElementById("sSc").textContent = score;
-          food = { x: Math.floor(Math.random() * cells), y: Math.floor(Math.random() * cells) };
-        } else snake.pop();
-        ctx.fillStyle = "#020617"; ctx.fillRect(0, 0, 280, 280);
-        ctx.fillStyle = "#f43f5e"; ctx.fillRect(food.x * size + 2, food.y * size + 2, size - 4, size - 4);
-        snake.forEach((s, i) => {
-          ctx.fillStyle = i === 0 ? "#38bdf8" : "#0ea5e9";
-          ctx.fillRect(s.x * size + 1, s.y * size + 1, size - 2, size - 2);
-        });
-      }, 150);
-      timers.push(t);
-    }
-
-    /* 2. BRICK BREAKER */
-    function playBrick() {
-      stage.innerHTML =
-        '<div class="info">Score: <span id="bSc">0</span> | Lives: <span id="bLv">3</span></div>' +
-        '<canvas id="bCv" width="300" height="300"></canvas>' +
-        '<div style="display:flex;gap:12px;margin-top:8px;">' +
-        '<button id="bl" class="btn" style="min-width:90px;background:#334155;">◀ Left</button>' +
-        '<button id="br" class="btn" style="min-width:90px;background:#334155;">Right ▶</button></div>';
-      const cv = document.getElementById("bCv"), ctx = cv.getContext("2d");
-      let px = 115, pw = 70, bx = 150, by = 240, dx = 2.5, dy = -2.6, score = 0, lives = 3, ml = false, mr = false;
-      const bricks = [];
-      for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) {
-        bricks.push({ x: 9 + c * 48, y: 24 + r * 22, alive: true, c: ["#f43f5e", "#f59e0b", "#22c55e", "#38bdf8"][r] });
-      }
-      const hold = (id, fn) => {
-        const el = document.getElementById(id);
-        el.onmousedown = el.ontouchstart = e => { e.preventDefault(); fn(true); };
-        el.onmouseup = el.onmouseleave = el.ontouchend = () => fn(false);
-      };
-      hold("bl", v => ml = v); hold("br", v => mr = v);
-      cv.ontouchmove = e => {
-        const r = cv.getBoundingClientRect();
-        px = Math.max(0, Math.min(230, (e.touches[0].clientX - r.left) * (300 / r.width) - 35));
-      };
-      function loop() {
-        if (activeId !== "brick") return;
-        if (ml) px = Math.max(0, px - 5);
-        if (mr) px = Math.min(230, px + 5);
-        bx += dx; by += dy;
-        if (bx < 6 || bx > 294) dx = -dx;
-        if (by < 6) dy = -dy;
-        if (by > 274 && by < 288 && bx > px && bx < px + pw) dy = -Math.abs(dy);
-        if (by > 300) {
-          lives--; document.getElementById("bLv").textContent = lives;
-          if (lives <= 0) {
-            ctx.fillStyle = "rgba(0,0,0,0.75)"; ctx.fillRect(0, 0, 300, 300);
-            ctx.fillStyle = "#fff"; ctx.font = "bold 22px sans-serif"; ctx.textAlign = "center";
-            ctx.fillText("Game Over!", 150, 150); return;
+      board.forEach((_, idx) => {
+        const cell = document.createElement("div");
+        cell.className = "ttt-cell";
+        cell.onclick = () => {
+          if (over || board[idx]) return;
+          board[idx] = turn;
+          cell.textContent = turn === "X" ? "❌" : "⭕";
+          const won = wins.some(w => w.every(i => board[i] === turn));
+          if (won) {
+            status.textContent = `${turn} Wins! 🎉`;
+            over = true;
+          } else if (board.every(Boolean)) {
+            status.textContent = "It's a Draw! 🤝";
+            over = true;
+          } else {
+            turn = turn === "X" ? "O" : "X";
+            status.textContent = `Turn: ${turn}`;
           }
-          bx = 150; by = 220; dy = -2.6;
-        }
-        bricks.forEach(b => {
-          if (b.alive && bx > b.x && bx < b.x + 42 && by > b.y && by < b.y + 16) {
-            b.alive = false; dy = -dy; score += 10; document.getElementById("bSc").textContent = score;
+        };
+        tttGrid.appendChild(cell);
+      });
+    }
+
+    /* --- GAME 4: REACTION TEST --- */
+    function startReaction() {
+      gameArea.innerHTML = `
+        <div class="status-text">Best: <span id="rBest">${localStorage.getItem("pz_react_best") || "--"}</span> ms</div>
+        <div id="reactBox">Tap here to start!</div>
+      `;
+      const box = document.getElementById("reactBox");
+      let state = "idle", startTime = 0;
+
+      box.onclick = () => {
+        if (state === "idle" || state === "done") {
+          state = "waiting";
+          box.style.background = "#ef4444";
+          box.textContent = "Wait for green...";
+          const delay = 1500 + Math.random() * 2500;
+          reactTimeout = setTimeout(() => {
+            state = "ready";
+            box.style.background = "#22c55e";
+            box.textContent = "TAP NOW!";
+            startTime = performance.now();
+          }, delay);
+        } else if (state === "waiting") {
+          clearTimeout(reactTimeout);
+          state = "done";
+          box.style.background = "#f59e0b";
+          box.textContent = "Too early! Tap to retry.";
+        } else if (state === "ready") {
+          const ms = Math.round(performance.now() - startTime);
+          state = "done";
+          box.style.background = "#3b82f6";
+          box.textContent = `${ms} ms! Tap to play again.`;
+          const prev = Number(localStorage.getItem("pz_react_best") || 99999);
+          if (ms < prev) {
+            localStorage.setItem("pz_react_best", ms);
+            document.getElementById("rBest").textContent = ms;
           }
-        });
-        ctx.fillStyle = "#020617"; ctx.fillRect(0, 0, 300, 300);
-        bricks.forEach(b => { if (b.alive) { ctx.fillStyle = b.c; ctx.fillRect(b.x, b.y, 42, 16); } });
-        ctx.fillStyle = "#38bdf8"; ctx.fillRect(px, 280, pw, 10);
-        ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(bx, by, 6, 0, Math.PI * 2); ctx.fill();
-        if (bricks.every(b => !b.alive)) {
-          ctx.fillStyle = "rgba(0,0,0,0.7)"; ctx.fillRect(0, 0, 300, 300);
-          ctx.fillStyle = "#22c55e"; ctx.font = "bold 22px sans-serif"; ctx.textAlign = "center";
-          ctx.fillText("You Win!", 150, 150); return;
         }
-        rafId = requestAnimationFrame(loop);
-      }
-      rafId = requestAnimationFrame(loop);
+      };
     }
 
-    /* 3. STACK TOWER */
-    function playStack() {
-      stage.innerHTML =
-        '<div class="info">Height: <span id="stSc">0</span></div>' +
-        '<canvas id="stCv" width="280" height="300"></canvas>' +
-        '<button id="stBtn" class="btn" style="background:#22c55e;min-width:170px;">TAP TO DROP</button>';
-      const cv = document.getElementById("stCv"), ctx = cv.getContext("2d");
-      const cols = ["#38bdf8", "#22c55e", "#facc15", "#f43f5e", "#a855f7"];
-      let stack = [{ x: 70, w: 140, c: "#38bdf8" }], cur = { x: 0, w: 140, d: 2.6, c: "#f43f5e" }, sc = 0, over = false;
-      function drop() {
-        if (over) return;
-        const top = stack[stack.length - 1];
-        const l = Math.max(top.x, cur.x), r = Math.min(top.x + top.w, cur.x + cur.w), w = r - l;
-        if (w <= 0) {
-          over = true;
-          ctx.fillStyle = "rgba(0,0,0,0.75)"; ctx.fillRect(0, 0, 280, 300);
-          ctx.fillStyle = "#fff"; ctx.font = "bold 22px sans-serif"; ctx.textAlign = "center";
-          ctx.fillText("Game Over!", 140, 150); return;
-        }
-        sc++; document.getElementById("stSc").textContent = sc;
-        stack.push({ x: l, w: w, c: cur.c });
-        if (stack.length > 10) stack.shift();
-        cur = { x: 0, w: w, d: (2.6 + sc * 0.14), c: cols[sc % cols.length] };
-      }
-      document.getElementById("stBtn").onclick = drop; cv.onclick = drop;
-      function loop() {
-        if (activeId !== "stack" || over) return;
-        cur.x += cur.d;
-        if (cur.x <= 0 || cur.x + cur.w >= 280) cur.d = -cur.d;
-        ctx.fillStyle = "#020617"; ctx.fillRect(0, 0, 280, 300);
-        stack.forEach((b, i) => { ctx.fillStyle = b.c; ctx.fillRect(b.x, 280 - i * 22, b.w, 20); });
-        ctx.fillStyle = cur.c; ctx.fillRect(cur.x, 280 - stack.length * 22, cur.w, 20);
-        rafId = requestAnimationFrame(loop);
-      }
-      rafId = requestAnimationFrame(loop);
-    }
-
-    /* 4. FLAPPY CUBE */
-    function playFlappy() {
-      stage.innerHTML =
-        '<div class="info">Score: <span id="fSc">0</span></div>' +
-        '<canvas id="fCv" width="280" height="320"></canvas>' +
-        '<button id="fBtn" class="btn" style="min-width:170px;">TAP TO JUMP</button>';
-      const cv = document.getElementById("fCv"), ctx = cv.getContext("2d");
-      let y = 140, v = 0, px = 280, gapY = 120, sc = 0, over = false;
-      const jump = () => { if (!over) v = -5.4; };
-      document.getElementById("fBtn").onclick = jump; cv.onclick = jump;
-      window.onkeydown = e => { if (e.key === " " || e.key === "ArrowUp") jump(); };
-      function loop() {
-        if (activeId !== "flappy" || over) return;
-        v += 0.25; y += v; px -= 2.4;
-        if (px < -40) { px = 280; gapY = 60 + Math.random() * 140; sc++; document.getElementById("fSc").textContent = sc; }
-        const hitPipe = px < 80 && px + 40 > 56 && (y < gapY || y + 22 > gapY + 95);
-        if (y < 0 || y > 298 || hitPipe) {
-          over = true;
-          ctx.fillStyle = "rgba(0,0,0,0.75)"; ctx.fillRect(0, 0, 280, 320);
-          ctx.fillStyle = "#fff"; ctx.font = "bold 22px sans-serif"; ctx.textAlign = "center";
-          ctx.fillText("Game Over!", 140, 160); return;
-        }
-        ctx.fillStyle = "#0b1528"; ctx.fillRect(0, 0, 280, 320);
-        ctx.fillStyle = "#22c55e";
-        ctx.fillRect(px, 0, 40, gapY);
-        ctx.fillRect(px, gapY + 95, 40, 320 - gapY - 95);
-        ctx.fillStyle = "#facc15"; ctx.fillRect(56, y, 22, 22);
-        rafId = requestAnimationFrame(loop);
-      }
-      rafId = requestAnimationFrame(loop);
-    }
-
-    /* 5. MEMORY MATCH */
-    function playMemory() {
-      const deck = ["🚀","🎮","🍕","⚡","🎯","🔥","💎","🎵"].reduce((a, b) => a.concat([b, b]), []).sort(() => Math.random() - 0.5);
-      let open = [], pairs = 0, moves = 0, lock = false;
-      stage.innerHTML = '<div class="info">Moves: <s
+    renderGrid();
+  </script>
+</body>
+</html>
